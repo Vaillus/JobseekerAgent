@@ -1466,6 +1466,42 @@ document.body.addEventListener('click', function(event) {
         });
         return;
     }
+    
+    if (id === 'remove-photo-btn') {
+        if (!confirm('Are you sure you want to remove the photo from the resume? This is recommended for US/Australia applications. This action cannot be undone.')) {
+            return;
+        }
+
+        button.textContent = 'Removing...';
+        button.disabled = true;
+
+        fetch("/customizer/remove-photo", {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Photo removed successfully!');
+                setTimeout(() => {
+                    refreshPdf();
+                    document.getElementById('view-pdf-btn').click();
+                    // Refresh ranking data after PDF update
+                    setTimeout(() => refreshRankingData(), 2000);
+                }, 1500);
+            } else {
+                alert('Error removing photo: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Remove photo error:', error);
+            alert('A critical error occurred while removing the photo.');
+        })
+        .finally(() => {
+            button.textContent = 'Remove Photo (US/AU)';
+            button.disabled = false;
+        });
+        return;
+    }
 });
 
 

@@ -573,6 +573,105 @@ def delete_publications():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@bp.route("/remove-photo", methods=["POST"])
+def remove_photo():
+    """Removes the photo from the resume.tex file (for US/Australia applications)."""
+    try:
+        resume_file = get_data_path() / "resume" / str(state.JOB_ID) / "resume.tex"
+        content = resume_file.read_text(encoding="utf-8")
+        original_content = content
+
+        lines = content.split('\n')
+        modified_vspace = False
+        modified_photo = False
+        
+        # Find the header section: from \begin{document} to first \begin{resume}
+        document_start_idx = None
+        resume_start_idx = None
+        tabularx_start_idx = None
+        tabularx_end_idx = None
+        
+        for i, line in enumerate(lines):
+            if r'\begin{document}' in line:
+                document_start_idx = i
+            elif r'\begin{resume}' in line and document_start_idx is not None:
+                resume_start_idx = i
+                break
+            elif r'\begin{tabularx}' in line and document_start_idx is not None:
+                tabularx_start_idx = i
+            elif r'\end{tabularx}' in line and tabularx_start_idx is not None:
+                tabularx_end_idx = i
+        
+        if document_start_idx is None or resume_start_idx is None:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Could not find document structure in resume.tex.",
+                    }
+                ),
+                404,
+            )
+        
+        # 1. Change \vspace*{-2cm} to \vspace*{-1cm} in the header section only
+        for i in range(document_start_idx, resume_start_idx):
+            if r'\vspace*{-2cm}' in lines[i]:
+                lines[i] = lines[i].replace(r'\vspace*{-2cm}', r'\vspace*{-1cm}')
+                modified_vspace = True
+                break
+        
+        # 2. Remove the photo from tabularx section
+        if tabularx_start_idx is not None and tabularx_end_idx is not None:
+            for i in range(tabularx_start_idx, tabularx_end_idx):
+                # Look for a line with just '&' (possibly with spaces) followed by a line with includegraphics
+                if i + 1 < tabularx_end_idx:
+                    line_stripped = lines[i].strip()
+                    next_line = lines[i + 1]
+                    # Check if current line ends with or is just '&' and next line has includegraphics
+                    if ('&' in line_stripped and 
+                        r'\includegraphics' in next_line and 
+                        'photo' in next_line.lower()):
+                        # Remove both lines
+                        lines[i] = None
+                        lines[i + 1] = None
+                        modified_photo = True
+                        break
+        
+        if not modified_vspace and not modified_photo:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "Photo not found in resume.tex header section.",
+                    }
+                ),
+                404,
+            )
+
+        # Remove None lines (deleted lines)
+        lines = [line for line in lines if line is not None]
+        new_content = '\n'.join(lines)
+        resume_file.write_text(new_content, encoding="utf-8")
+
+        compile_success, compile_log = compile_utils.compile_tex()
+        if not compile_success:
+            # Revert the change if compilation fails
+            resume_file.write_text(original_content, encoding="utf-8")
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": f"PDF recompilation failed: {compile_log}",
+                    }
+                ),
+                500,
+            )
+
+        return jsonify({"success": True})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @bp.route("/apply-manual-ranking", methods=["POST"])
 def apply_manual_ranking():
     """Applies a manual ranking of experiences to the resume."""
