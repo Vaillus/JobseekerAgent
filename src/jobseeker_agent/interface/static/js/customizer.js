@@ -1502,6 +1502,37 @@ document.body.addEventListener('click', function(event) {
         });
         return;
     }
+    
+    if (id === 'complete-application-btn') {
+        if (!confirm('Mark this application as complete and return to the reviewer dashboard?')) {
+            return;
+        }
+
+        button.textContent = 'Completing...';
+        button.disabled = true;
+
+        fetch("/customizer/complete-application", {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Redirect to reviewer dashboard
+                window.location.href = data.redirect_url || '/';
+            } else {
+                alert('Error: ' + (data.error || 'Unknown error'));
+                button.textContent = '✓ Complete Application';
+                button.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Complete application error:', error);
+            alert('A critical error occurred.');
+            button.textContent = '✓ Complete Application';
+            button.disabled = false;
+        });
+        return;
+    }
 });
 
 

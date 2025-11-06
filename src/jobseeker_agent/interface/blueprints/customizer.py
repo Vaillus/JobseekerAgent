@@ -672,6 +672,30 @@ def remove_photo():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+@bp.route("/complete-application", methods=["POST"])
+def complete_application():
+    """Marks the current job as applied and redirects to reviewer dashboard."""
+    try:
+        from datetime import date
+        from jobseeker_agent.utils.paths import load_job_statuses, save_job_statuses
+        
+        job_id = state.JOB_ID
+        today = date.today().isoformat()
+        status = {"id": job_id, "date": today, "applied": True}
+        
+        current_statuses = load_job_statuses()
+        
+        # Remove existing status for this job_id if it exists, then add the new one
+        current_statuses = [s for s in current_statuses if s['id'] != job_id]
+        current_statuses.append(status)
+        
+        save_job_statuses(current_statuses)
+        
+        return jsonify({"success": True, "redirect_url": "/"})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @bp.route("/apply-manual-ranking", methods=["POST"])
 def apply_manual_ranking():
     """Applies a manual ranking of experiences to the resume."""
