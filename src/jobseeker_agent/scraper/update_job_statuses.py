@@ -17,14 +17,12 @@ def update_job_statuses(status_callback=None):
     jobs_to_check = [job for job in raw_jobs if job.get('status') != 'Closed']
     total_jobs = len(jobs_to_check)
     
-    updated_jobs = []
+    # Create a map of job IDs to indices for fast updates in the main list
+    job_indices = {job['id']: i for i, job in enumerate(raw_jobs)}
+    
     jobs_updated_count = 0
 
     print(f"Starting job status update for {total_jobs} jobs (skipping {len(raw_jobs) - total_jobs} already closed)...")
-    
-    # Add Closed jobs directly to updated_jobs without checking
-    closed_jobs = [job for job in raw_jobs if job.get('status') == 'Closed']
-    updated_jobs.extend(closed_jobs)
 
     for i, job in enumerate(tqdm(jobs_to_check, desc="Analyzing jobs"), 1):
         if status_callback:
@@ -34,7 +32,6 @@ def update_job_statuses(status_callback=None):
         original_status = job.get('status')
 
         if not job_link:
-            updated_jobs.append(job)
             continue
 
         analysis_result = extract_job_details(job_link)
@@ -42,20 +39,22 @@ def update_job_statuses(status_callback=None):
         is_closed = not analysis_result or analysis_result.get('status') == 'Closed'
 
         if is_closed and original_status != 'Closed':
-            job['status'] = 'Closed'
+            # Update the job in the main list
+            idx = job_indices.get(job['id'])
+            if idx is not None:
+                raw_jobs[idx]['status'] = 'Closed'
+                # Save immediately to persist the change incrementally
+                save_raw_jobs(raw_jobs)
+            
             jobs_updated_count += 1
             if not analysis_result:
                 print(f"Updating job {job.get('id')} to 'Closed' because its page could not be accessed: {job.get('title')}")
             else:
                 print(f"Updating job {job.get('id')} to 'Closed': {job.get('title')}")
 
-        updated_jobs.append(job)
-
-    save_raw_jobs(updated_jobs)
-
     print("\nUpdate process finished.")
     print(f"Total jobs updated to 'Closed': {jobs_updated_count}")
-    print(f"Total jobs processed: {len(updated_jobs)}")
+    print(f"Total jobs processed: {len(jobs_to_check)}")
     
     return jobs_updated_count
 
