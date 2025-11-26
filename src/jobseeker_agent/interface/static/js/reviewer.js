@@ -1,7 +1,43 @@
+// --- Theme Management ---
+
+function initTheme() {
+    // Dark mode is default, check if user prefers light mode
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+    }
+    // If no saved theme or saved as 'dark', leave it as default (dark)
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    if (newTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+    }
+    
+    localStorage.setItem('theme', newTheme);
+}
+
+// Initialize theme on page load
+initTheme();
+
 // Tab switching functionality
 document.querySelectorAll('.sidebar-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+        // Handle theme toggle button separately
+        if (btn.id === 'theme-toggle-btn') {
+            toggleTheme();
+            return;
+        }
+        
         const targetTab = btn.dataset.tab;
+        
+        // Only proceed if there's a target tab
+        if (!targetTab) return;
         
         // Update button states
         document.querySelectorAll('.sidebar-tab-btn').forEach(b => b.classList.remove('active'));

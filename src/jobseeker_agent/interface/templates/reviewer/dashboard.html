@@ -11,6 +11,7 @@
             <button class="sidebar-tab-btn active" data-tab="jobs">Jobs</button>
             <button class="sidebar-tab-btn" data-tab="scraper">Scraper</button>
             <button class="sidebar-tab-btn" data-tab="review">Review</button>
+            <button id="theme-toggle-btn" class="sidebar-tab-btn" title="Toggle Dark/Light Mode" style="max-width: 60px;">🌓</button>
         </div>
         <div class="sidebar-content">
             <div id="jobs-tab" class="sidebar-tab-content active">
@@ -90,8 +91,8 @@
             </div>
         </div>
         <!-- Footer for Shutdown -->
-        <div style="padding: 1em; border-top: 1px solid #ddd; background-color: #f1f1f1; flex-shrink: 0;">
-            <button id="shutdown-btn" class="control-btn" style="background-color: #c0392b; margin-bottom: 0;">Shutdown Server</button>
+        <div style="padding: 1em; border-top: 1px solid var(--border-color); background-color: var(--bg-tertiary); flex-shrink: 0;">
+            <button id="shutdown-btn" class="control-btn shutdown-btn" style="margin-bottom: 0;">Shutdown Server</button>
         </div>
     </div>
     <div id="content">
@@ -103,9 +104,9 @@
     </div>
 
     <!-- Modal for manual review -->
-    <div id="manual-review-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-        <div style="background: white; padding: 2em; border-radius: 8px; max-width: 500px; width: 90%;">
-            <h2>Review Job from LinkedIn URL</h2>
+    <div id="manual-review-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: var(--bg-secondary); padding: 2em; border-radius: 8px; max-width: 500px; width: 90%; border: 1px solid var(--border-color);">
+            <h2 style="color: var(--text-primary);">Review Job from LinkedIn URL</h2>
             <div class="control-group">
                 <label for="manual-review-url">LinkedIn Job URL:</label>
                 <input type="text" id="manual-review-url" class="control-input" placeholder="https://www.linkedin.com/jobs/view/...">

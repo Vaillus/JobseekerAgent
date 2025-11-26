@@ -3,6 +3,33 @@
 let highlighter; // Declare highlighter in a broader scope
 let currentContext = 'resume'; // Tracks whether viewing 'resume' or 'cover-letter'
 
+// --- Theme Management ---
+
+function initTheme() {
+    // Dark mode is default, check if user prefers light mode
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+    }
+    // If no saved theme or saved as 'dark', leave it as default (dark)
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    if (newTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+    }
+    
+    localStorage.setItem('theme', newTheme);
+}
+
+// Initialize theme on page load
+initTheme();
+
 // --- Utility Functions ---
 
 function refreshPdf() {
@@ -1172,6 +1199,11 @@ document.body.addEventListener('click', function(event) {
             .catch(err => {
                 alert('Failed to open folder: ' + err.message);
             });
+        return;
+    }
+
+    if (id === 'theme-toggle-btn') {
+        toggleTheme();
         return;
     }
 
