@@ -979,3 +979,33 @@ def serve_pdf(filename: str):
     response.headers['X-Frame-Options'] = 'SAMEORIGIN'
     return response
 
+
+@bp.route("/open-folder", methods=["POST"])
+def open_folder():
+    """Opens the job's folder in Finder (macOS)."""
+    try:
+        import subprocess
+        import platform
+        
+        folder_path = get_data_path() / "resume" / str(state.JOB_ID)
+        
+        # Check if folder exists
+        if not folder_path.exists():
+            return jsonify({"success": False, "error": "Folder not found"}), 404
+        
+        # Get the OS
+        system = platform.system()
+        
+        if system == "Darwin":  # macOS
+            subprocess.run(["open", str(folder_path)], check=True)
+        elif system == "Windows":
+            subprocess.run(["explorer", str(folder_path)], check=True)
+        elif system == "Linux":
+            subprocess.run(["xdg-open", str(folder_path)], check=True)
+        else:
+            return jsonify({"success": False, "error": f"Unsupported OS: {system}"}), 400
+        
+        return jsonify({"success": True})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+

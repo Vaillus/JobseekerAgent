@@ -718,3 +718,28 @@ if (manualReviewModal) {
         }
     });
 }
+
+// Shutdown functionality
+const shutdownBtn = document.getElementById('shutdown-btn');
+if (shutdownBtn) {
+    shutdownBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to shut down the server? This will stop the application.')) {
+            shutdownBtn.disabled = true;
+            shutdownBtn.textContent = 'Shutting down...';
+            
+            fetch('/shutdown', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    // Show a "Server stopped" message
+                    document.body.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100vh;"><h1>${data.message}</h1></div>`;
+                })
+                .catch(error => {
+                    console.error('Shutdown error:', error);
+                    alert('Error shutting down: ' + error.message);
+                    shutdownBtn.disabled = false;
+                    shutdownBtn.textContent = 'Shutdown Server';
+                });
+        }
+    });
+}

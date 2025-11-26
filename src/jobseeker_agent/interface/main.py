@@ -14,6 +14,7 @@ print(f"Project root added to sys.path: {project_root}")
 
 from jobseeker_agent.interface.blueprints.reviewer import bp as reviewer_bp
 from jobseeker_agent.interface.blueprints.customizer import bp as customizer_bp
+from jobseeker_agent.interface.blueprints.system import bp as system_bp
 
 print("--- Initializing Flask App ---")
 # Get the interface directory path
@@ -29,6 +30,7 @@ app = Flask(
 # Register blueprints
 app.register_blueprint(reviewer_bp)  # No prefix - it's at the root
 app.register_blueprint(customizer_bp, url_prefix="/customizer")
+app.register_blueprint(system_bp)  # Register system routes (at root level)
 
 # Disable caching for development
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0

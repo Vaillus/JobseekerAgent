@@ -1159,6 +1159,43 @@ document.body.addEventListener('click', function(event) {
         return;
     }
 
+    if (id === 'open-folder-btn') {
+        fetch("/customizer/open-folder", { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('Folder opened successfully');
+                } else {
+                    alert('Error opening folder: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(err => {
+                alert('Failed to open folder: ' + err.message);
+            });
+        return;
+    }
+
+    if (id === 'shutdown-btn') {
+        if (confirm('Are you sure you want to shut down the server?')) {
+            button.disabled = true;
+            button.textContent = '...';
+            
+            fetch('/shutdown', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    document.body.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100vh;"><h1>${data.message}</h1></div>`;
+                })
+                .catch(err => {
+                    console.error('Shutdown error:', err);
+                    alert('Error shutting down: ' + err.message);
+                    button.disabled = false;
+                    button.textContent = 'Shutdown';
+                });
+        }
+        return;
+    }
+
     // --- Tab Switching ---
     if (button.classList.contains('tab-btn')) {
         const tabId = button.dataset.tab;
